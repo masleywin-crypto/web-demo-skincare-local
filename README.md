@@ -1,0 +1,25 @@
+# NALU
+Demo skincare lokal Indonesia dengan 18 halaman statis. Harga dalam rupiah, formula, nama merek, lokasi dan kisah pelanggan bersifat ilustratif. Tidak ada akun, transaksi atau pengiriman data ke toko.
+
+## Menjalankan
+Gunakan Node.js 24, npm 11. Di folder proyek jalankan:
+
+```sh
+npm ci
+npm run dev
+```
+
+Buka alamat Local dari terminal. Vite menulis ulang 18 berkas HTML di root saat mulai. Edit templates.js, catalog.js dan vite.config.js, lalu mulai ulang server agar HTML ikut diperbarui. HTML hasil generasi diabaikan oleh Git.
+
+```sh
+npm run build
+npm run preview
+```
+
+Produksi statis memakai folder dist. Hindari membuka file langsung lewat file://. Untuk masalah WebGL, periksa dukungan akselerasi grafis browser. Render statis tetap tersedia bila pemuatan model gagal. Three.js dimuat dinamis hanya untuk beranda dan halaman produk. Vite dapat memberi peringatan ukuran modul 3D di atas 500 kB sebelum kompresi.
+
+## Demo
+Gulir untuk mengangkat pipet serum, geser horizontal untuk memutar, atau gunakan panah keyboard dan Home ketika produk mendapat fokus. Coba ukuran mini dan reguler di halaman produk. Di Ritual Kulit, pilih waktu, tekstur, dan jumlah langkah, lalu masukkan rangkaian ke tas. Draf pesanan dapat disalin tanpa melakukan pembayaran. Preferensi gerak terbatas mematikan animasi scroll dan perpindahan otomatis, kontrol manual tetap aktif.
+
+## Aset
+Fotografi ilustratif dibuat dengan AI. Render produk berasal dari model Three.js prosedural proyek ini. Runtime Scroll Craft dari nateherkai/scroll-craft disertakan di vendor bersama lisensi MIT. Lihat PANDUAN-BAYU.md untuk konfigurasi bisnis dan pengujian manual.
