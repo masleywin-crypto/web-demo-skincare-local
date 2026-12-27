@@ -23,3 +23,10 @@ Gulir untuk mengangkat pipet serum, geser horizontal untuk memutar, atau gunakan
 
 ## Aset
 Fotografi ilustratif dibuat dengan AI. Render produk berasal dari model Three.js prosedural proyek ini. Runtime Scroll Craft dari nateherkai/scroll-craft disertakan di vendor bersama lisensi MIT. Lihat PANDUAN-BAYU.md untuk konfigurasi bisnis dan pengujian manual.
+
+## Pratinjau
+![Beranda NALU](docs/beranda.jpg)
+
+[Tampilan ponsel](docs/ponsel.jpg) · [Detail Petal Dew](docs/serum.jpg)
+
+Setelah build, jalankan `node verify.mjs` untuk memeriksa berkas HTML, tautan relatif dan ketersediaan render kedua ukuran.
