@@ -1,6 +1,6 @@
 import './vendor/scrollcraft.js'
 import {items,steps,money,cost} from './catalog.js'
-import {card,photo} from './templates.js'
+import {card,photo,pricing} from './templates.js'
 const $=s=>document.querySelector(s)
 const all=s=>Array.from(document.querySelectorAll(s))
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
@@ -25,7 +25,7 @@ let bag={},gift=false
 function restore(){
   try{
     const data=JSON.parse(localStorage.getItem('nalu-cart')||'{}')
-    bag=Object.fromEntries(Object.entries(data.bag||{}).filter(([k,v])=>/^([0-9]|1[01])-[01]$/.test(k)&&Number.isInteger(v)&&v>0&&v<=99))
+    bag=Object.fromEntries(Object.entries(data.bag||{}).filter(([k,v])=>/^(0|[1-9]\d*)-[01]$/.test(k)&&items[k.split("-")[0]]&&Number.isInteger(v)&&v>0&&v<=99))
     gift=data.gift===true&&!!Object.keys(bag).length
   }catch{}
   count()
@@ -85,22 +85,72 @@ $('#close').onclick=()=>dialog.close()
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)add([+b.dataset.add])})
 
+const page=document.body.dataset.page
+let favorites=new Set()
+let refresh=()=>{}
+function syncLikes(){
+  const badge=$('#liked')
+  badge.textContent=favorites.size||''
+  all('[data-like]').forEach(b=>b.setAttribute('aria-pressed',favorites.has(+b.dataset.like)))
+}
+function readLikes(){
+  try{
+    const data=JSON.parse(localStorage.getItem('nalu-favorites')||'[]')
+    favorites=new Set(data.filter(i=>Number.isInteger(i)&&items[i]))
+  }catch{}
+  syncLikes()
+}
+readLikes()
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-like]')
+  if(!b)return
+  const i=+b.dataset.like
+  if(favorites.has(i))favorites.delete(i)
+  else favorites.add(i)
+  try{localStorage.setItem('nalu-favorites',JSON.stringify([...favorites]))}catch{}
+  if(page==='favorit')refresh()
+  syncLikes()
+})
+function refreshLikes(){readLikes();if(page==='favorit')refresh()}
+window.addEventListener('storage',refreshLikes)
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshLikes()})
+all('.shelf').forEach(section=>{
+  const rail=section.querySelector('.rail')
+  section.querySelectorAll('[data-slide]').forEach(b=>b.onclick=()=>{
+    const max=rail.scrollWidth-rail.clientWidth,d=+b.dataset.slide
+    const step=rail.children[1].offsetLeft-rail.children[0].offsetLeft
+    const left=d===1&&rail.scrollLeft>=max-2?0:d===-1&&rail.scrollLeft<2?max:rail.scrollLeft+d*step*Math.max(1,Math.floor(rail.clientWidth/step))
+    rail.scrollTo({left,behavior:motion.matches?'instant':'smooth'})
+  })
+})
 if($('#results')){
- const input=$('#query'),params=new URLSearchParams(location.search)
+ const input=$('#query'),order=$('#order'),params=new URLSearchParams(location.search)
  let type=history.state?.type??(params.has('kategori')?Number(params.get('kategori')):-1)
  if(![-1,0,1,2,3].includes(type))type=-1
+ let limit=history.state?.limit||12
  input.value=history.state?.q||''
- function search(){
-   const q=input.value.trim().toLowerCase()
-   const match=items.filter(p=>(type===-1||p.kind===type)&&[p.name,p.a,p.b,p.feel,p.type].join(' ').toLowerCase().includes(q))
-   $('#results').innerHTML=match.map(card).join('')||'<p>Tidak ada hasil. Coba nama bahan lain atau pilih Semua.</p>'
-   $('#total').textContent=match.length+' dari 12 produk'
-   all('[data-type]').forEach(b=>b.setAttribute('aria-pressed',type===+b.dataset.type))
-   history.replaceState({type,q:input.value},'')
-   craft()
+ order.value=history.state?.order||'default'
+ const base=items.filter(p=>page==='best-seller'?p.rank:page==='promo'?p.discount:page==='baru'?p.id>=24:true)
+ const sorting={
+   low:(a,b)=>cost(a,1)-cost(b,1),high:(a,b)=>cost(b,1)-cost(a,1),
+   sale:(a,b)=>b.discount-a.discount,latest:(a,b)=>b.id-a.id,
+   default:page==='best-seller'?(a,b)=>a.rank-b.rank:page==='baru'?(a,b)=>b.id-a.id:page==='promo'?(a,b)=>b.discount-a.discount:(a,b)=>a.id-b.id
  }
+ refresh=()=>{
+   const q=input.value.trim().toLowerCase()
+   const match=base.filter(p=>(page!=='favorit'||favorites.has(p.id))&&(type===-1||p.kind===type)&&[p.name,p.a,p.b,p.feel,p.type].join(' ').toLowerCase().includes(q)).sort(sorting[order.value])
+   $('#results').innerHTML=match.slice(0,limit).map(card).join('')||(page==='favorit'&&!favorites.size?'<p>Belum ada pilihan. <a class="line" href="koleksi.html">Jelajahi produk →</a></p>':'<button class="line" id="reset">Tidak ada hasil. Atur ulang filter →</button>')
+   if($('#reset'))$('#reset').onclick=()=>{type=-1;input.value='';search()}
+   $('#total').textContent=Math.min(limit,match.length)+' dari '+match.length+' produk'
+   $('#expand').hidden=limit>=match.length
+   all('[data-type]').forEach(b=>b.setAttribute('aria-pressed',type===+b.dataset.type))
+   history.replaceState({type,q:input.value,order:order.value,limit},'')
+   syncLikes();craft()
+ }
+ function search(){limit=12;refresh()}
  all('[data-type]').forEach(b=>b.onclick=()=>{type=+b.dataset.type;search()})
- input.oninput=search;search()
+ $('#expand').onclick=()=>{limit+=12;refresh();$('#results').children[limit-12]?.querySelector('a')?.focus({preventScroll:true})}
+ order.onchange=search;input.oninput=search;refresh()
  if(params.has('cari')&&!input.value)input.focus()
 }
 if($('#routine')){
@@ -110,9 +160,9 @@ if($('#routine')){
   const ids=(long?steps:[1,3]).map(kind=>kind*3+(night&&kind===3&&t===0?1:t))
   $('#routine').innerHTML=ids.map(cardId=>card(items[cardId])).join('')
   $('#summary').innerHTML='<h2>Ritual <i>'+(night?'malam':'pagi')+'mu.</i></h2><p>'+ids.map(i=>items[i].name).join(' → ')+'</p>'
-  $('#bundle').textContent='Tambah '+ids.length+' produk · '+money(ids.reduce((v,i)=>v+items[i].price,0))
+  $('#bundle').textContent='Tambah '+ids.length+' produk · '+money(ids.reduce((v,i)=>v+cost(items[i],1),0))
   $('#bundle').onclick=()=>add(ids)
-  craft()
+  syncLikes();craft()
  }
  selects.forEach(s=>s.onchange=suggest);suggest()
 }
@@ -139,7 +189,8 @@ if(box){
   }catch{box.classList.remove('live')}
  }
  const start=items[+box.dataset.product]
- load(start)
+ // Paint the still first so WebGL setup cannot block the navigation snapshot.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!version)load(start)}))
  if($('#star')){
   let index=0
   all('[data-switch]').forEach(b=>b.onclick=()=>{
@@ -159,6 +210,7 @@ if(box){
     box.querySelector('.pack').outerHTML=photo(start,k)
     box.dispatchEvent(new Event('pack'))
     all('[data-packsize]').forEach(btn=>btn.setAttribute('aria-pressed',btn===b))
+    $('#value').innerHTML=pricing(start,k)
     $('#buy').textContent='Tambah ke tas · '+money(cost(start,k))
   })
   $('#buy').onclick=()=>add([start.id],+box.dataset.size)

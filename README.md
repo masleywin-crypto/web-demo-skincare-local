@@ -1,5 +1,5 @@
 # NALU
-Demo skincare lokal Indonesia dengan 18 halaman statis. Harga dalam rupiah, formula, nama merek, lokasi dan kisah pelanggan bersifat ilustratif. Tidak ada akun, transaksi atau pengiriman data ke toko.
+Demo skincare lokal Indonesia dengan 46 halaman statis. Harga dalam rupiah, formula, nama merek, lokasi dan kisah pelanggan bersifat ilustratif. Tidak ada akun, transaksi atau pengiriman data ke toko.
 
 ## Menjalankan
 Gunakan Node.js 24, npm 11. Di folder proyek jalankan:
@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-Buka alamat Local dari terminal. Vite menulis ulang 18 berkas HTML di root saat mulai. Edit templates.js, catalog.js dan vite.config.js, lalu mulai ulang server agar HTML ikut diperbarui. HTML hasil generasi diabaikan oleh Git.
+Buka alamat Local dari terminal. Vite menulis ulang 46 berkas HTML di root saat mulai. Edit templates.js, catalog.js dan vite.config.js, lalu mulai ulang server agar HTML ikut diperbarui. HTML hasil generasi diabaikan oleh Git.
 
 ```sh
 npm run build
@@ -30,3 +30,8 @@ Fotografi ilustratif dibuat dengan AI. Render produk berasal dari model Three.js
 [Tampilan ponsel](docs/ponsel.jpg) · [Detail Petal Dew](docs/serum.jpg)
 
 Setelah build, jalankan `node verify.mjs` untuk memeriksa berkas HTML, tautan relatif dan ketersediaan render kedua ukuran.
+
+## Etalase
+[Best Seller desktop](docs/best-seller.jpg) · [Best Seller ponsel](docs/best-seller-mobile.jpg)
+
+Koleksi berisi 36 produk dan 72 pilihan kemasan. Jelajahi best-seller.html, promo.html, baru.html, dan favorit.html. Daftar favorit dan tas disimpan di browser yang digunakan. Peringkat adalah ilustrasi, bukan laporan penjualan. Diskon demo berlaku untuk ukuran reguler dan dibulatkan ke ribuan rupiah. Harga mini dihitung dari harga dasar.

@@ -4,12 +4,12 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { items, cost } from './catalog.js'
 
 const files = readdirSync('dist').filter(file => file.endsWith('.html'))
-assert.equal(files.length, items.length + 6)
+assert.equal(files.length, items.length + 10)
 assert.equal(new Set(items.map(p=>p.slug)).size,items.length)
 for(const item of items){
   assert(files.includes(item.slug))
   assert(cost(item,0)<cost(item,1))
-  for(const k of [0,1]) assert(existsSync('dist/'+item.id+'-'+k+'.webp'))
+  for(const k of [0,1]) assert(existsSync(item.id<12?"dist/"+item.id+"-"+k+".webp":"dist/"+(k?"regular":"mini")+".webp"))
 }
 for(const file of files){
   const html=readFileSync('dist/'+file,'utf8')
