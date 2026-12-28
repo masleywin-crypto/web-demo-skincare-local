@@ -142,6 +142,11 @@ export function mount(el,p){
     box.classList.add('live')
     box.style.setProperty('--shade',(models[0].width*(1-t)+models[1].width*t)*(1-.16*open))
     box.style.setProperty('--lift',open)
+    // Share the eased camera progress so flowers follow the cap in both directions.
+    if(hero){
+      track.style.setProperty('--bloom',Math.sin(progress*Math.PI)**2)
+      track.style.setProperty('--turn',progress)
+    }
     box.style.setProperty('--fade',1-arc)
     el.setAttribute('aria-valuenow', (Math.round(turn*180/Math.PI)%360+360)%360)
     el.dataset.pack=v===target?(v?'mini':'full'):'changing'

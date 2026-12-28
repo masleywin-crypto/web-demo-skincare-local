@@ -29,6 +29,10 @@ Fotografi ilustratif dibuat dengan AI. Render produk berasal dari model Three.js
 
 [Tampilan ponsel](docs/ponsel.jpg) · [Detail Petal Dew](docs/serum.jpg)
 
+[Animasi bunga di desktop](docs/bunga.jpg) · [Animasi bunga di ponsel](docs/bunga-ponsel.jpg)
+
+Saat halaman digulir, dua bunga kamboja mengikuti gerakan botol. Gambar kamboja berasal dari demo SÉLAR dan diberi warna merah muda melalui CSS. Scroll Craft menampilkan kategori, produk dan promo secara bertahap. Mode pengurangan gerak menampilkan semuanya dalam keadaan diam.
+
 Setelah build, jalankan `node verify.mjs` untuk memeriksa berkas HTML, tautan relatif dan ketersediaan render kedua ukuran.
 
 ## Etalase

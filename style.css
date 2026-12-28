@@ -418,3 +418,38 @@ del{font-size:12px;color:#775b65}
  .card .tag{font-size:8px}
 }
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Frangipani, positioned around the product rather than the page edges. */
+.bloom{
+ position:absolute;pointer-events:none;user-select:none;height:auto;
+ filter:hue-rotate(-58deg) saturate(.74) drop-shadow(3px 9px 7px #78344033);
+}
+.bloom-back{width:min(11vw,18svh);left:54%;top:17%;transform:rotate(-26deg)}
+.bloom-front{width:min(13vw,21svh);left:75%;top:54%;transform:rotate(18deg)}
+@media(max-width:740px){
+ .bloom-back{left:10%;top:49%;width:19%}
+ .bloom-front{left:55%;top:70%;width:23%}
+}
+@media(min-width:741px) and (max-aspect-ratio:6/5){
+ .bloom-back{left:54%;top:43%}
+ .bloom-front{top:68%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .sc-ready .sequence:has(.live) .bloom-back{
+   opacity:clamp(0,calc(var(--bloom,0)*2.8 - .14),1);
+   transform:translate(calc(45% - 64% * var(--bloom,0)),calc(121% - 138% * var(--bloom,0)))
+     rotate(calc(-20deg - 125deg * var(--turn,0))) scale(calc(.64 + .36 * var(--bloom,0)));
+ }
+ .sc-ready .sequence:has(.live) .bloom-front{
+   transform:translate(calc(-6% + 49% * var(--bloom,0)),calc(4% - 79% * var(--bloom,0)))
+     rotate(calc(18deg + 138deg * var(--turn,0))) scale(calc(.75 + .25 * var(--bloom,0)));
+ }
+ .sc-ready [data-sc-stagger]>*{
+   transition:opacity .6s ease,translate .7s cubic-bezier(.2,.7,.3,1);
+ }
+ .sc-ready [data-sc-stagger]:not(.sc-in):not(:focus-within)>*{
+   opacity:0;translate:0 22px;
+ }
+ .sc-ready [data-sc-stagger]:focus-within>*{transition-delay:0s!important}
+ .sc-ready .campaigns .stacked{translate:0 calc(12% - 24% * var(--sc-p,.5))}
+}
